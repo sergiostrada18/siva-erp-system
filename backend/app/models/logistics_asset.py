@@ -420,3 +420,76 @@ class FuelRequest(Document):
             "department",
             "created_at"
         ]
+
+# ============================================================================
+# MODELOS PARA SEGUROS
+# ============================================================================
+
+class InsuranceType(str, Enum):
+    VEHICLE = "vehiculo"
+    EQUIPMENT = "equipo"
+    VESSEL = "embarcacion"
+    LIABILITY = "responsabilidad_civil"
+    COMPREHENSIVE = "todo_riesgo"
+
+class InsuranceStatus(str, Enum):
+    ACTIVE = "activa"
+    EXPIRED = "vencida"
+    CANCELLED = "cancelada"
+    PENDING = "pendiente"
+
+class InsurancePolicy(Document):
+    """Póliza de seguro para activos de logística"""
+    
+    # Información básica
+    policy_number: str = Field(..., description="Número de póliza")
+    policy_name: str = Field(..., description="Nombre de la póliza")
+    insurance_company: str = Field(..., description="Compañía aseguradora")
+    insurance_type: InsuranceType
+    status: InsuranceStatus = InsuranceStatus.ACTIVE
+    
+    # Activo asegurado
+    asset_id: Optional[str] = Field(None, description="ID del activo asegurado")
+    asset_code: Optional[str] = Field(None, description="Código del activo")
+    asset_name: Optional[str] = Field(None, description="Nombre del activo")
+    
+    # Fechas
+    start_date: datetime = Field(..., description="Fecha de inicio")
+    end_date: datetime = Field(..., description="Fecha de vencimiento")
+    renewal_date: Optional[datetime] = Field(None, description="Fecha de renovación")
+    
+    # Información financiera
+    premium_amount: float = Field(..., description="Prima anual")
+    coverage_amount: float = Field(..., description="Monto de cobertura")
+    deductible: Optional[float] = Field(None, description="Deducible")
+    
+    # Coberturas
+    coverages: List[str] = Field(default_factory=list, description="Tipos de cobertura")
+    
+    # Agente y contacto
+    agent_name: Optional[str] = Field(None, description="Nombre del agente")
+    agent_phone: Optional[str] = Field(None, description="Teléfono del agente")
+    agent_email: Optional[str] = Field(None, description="Email del agente")
+    
+    # Documentos
+    policy_document: Optional[str] = Field(None, description="ID del documento de póliza")
+    attachments: List[str] = Field(default_factory=list, description="Documentos adjuntos")
+    
+    # Metadatos
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+    updated_at: datetime = Field(default_factory=datetime.utcnow)
+    created_by: Optional[str] = Field(None, description="Usuario que creó el registro")
+    
+    # Notas
+    notes: Optional[str] = Field(None, description="Notas adicionales")
+    
+    class Settings:
+        name = "insurance_policies"
+        indexes = [
+            "policy_number",
+            "asset_id",
+            "insurance_company",
+            "status",
+            "end_date",
+            "created_at"
+        ]

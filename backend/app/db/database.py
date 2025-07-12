@@ -36,7 +36,7 @@ async def init_database():
     from app.models.notification import Notification, NotificationSettings
     
     # Modelos de logística
-    from app.models.logistics_asset import LogisticsAsset, MaintenanceRecord, FuelRecord, TireRecord, LogisticsDocument
+    from app.models.logistics_asset import LogisticsAsset, MaintenanceRecord, FuelRecord, TireRecord, LogisticsDocument, InsurancePolicy
     
     await init_beanie(
         database=database,
@@ -72,5 +72,6 @@ async def init_database():
             FuelRecord,
             TireRecord,
             LogisticsDocument,
+            InsurancePolicy,
         ]
     )

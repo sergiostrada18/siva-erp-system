@@ -8,7 +8,8 @@ from datetime import datetime, timedelta
 
 from app.models.logistics_asset import (
     LogisticsAsset, MaintenanceRecord, FuelRecord, TireRecord, LogisticsDocument,
-    LogisticsAssetType, LogisticsAssetStatus, MaintenanceType, MaintenanceStatus, Priority
+    LogisticsAssetType, LogisticsAssetStatus, MaintenanceType, MaintenanceStatus, Priority,
+    InsurancePolicy, InsuranceType, InsuranceStatus
 )
 from app.models.user import User
 from app.schemas.logistics_schemas import (
@@ -960,6 +961,397 @@ async def deliver_fuel_request(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Error al marcar como entregada: {str(e)}"
+        )
+
+# =========================================================================
+# ENDPOINTS PARA SEGUROS
+# ============================================================================
+
+@router.get("/insurance/", response_model=List[dict])
+async def get_insurance_policies(
+    skip: int = 0,
+    limit: int = 100,
+    status: Optional[str] = Query(None, description="Filtrar por estado"),
+    insurance_type: Optional[str] = Query(None, description="Filtrar por tipo"),
+    request: Request = None
+) -> Any:
+    """
+    Obtener pólizas de seguro (temporalmente sin autenticación para pruebas)
+    """
+    try:
+        query_filters = {}
+        
+        if status:
+            query_filters["status"] = status
+        if insurance_type:
+            query_filters["insurance_type"] = insurance_type
+        
+        policies = await InsurancePolicy.find(query_filters).skip(skip).limit(limit).to_list()
+        
+        # Convertir a dict para response
+        result = []
+        for policy in policies:
+            policy_dict = policy.model_dump()
+            policy_dict["id"] = str(policy.id)
+            
+            # Calcular días hasta vencimiento
+            if policy.end_date:
+                days_to_expiry = (policy.end_date - datetime.now()).days
+                policy_dict["days_to_expiry"] = days_to_expiry
+                policy_dict["is_expiring_soon"] = days_to_expiry <= 30
+            
+            result.append(policy_dict)
+        
+        # Registrar auditoría (comentado por ahora)
+        # if request:
+        #     await AuditService.log_action(
+        #         action_type=ActionType.VIEW,
+        #         description=f"Consultó pólizas de seguro",
+        #         user=current_user,
+        #         request=request,
+        #         resource_type="insurance_policy"
+        #     )
+        
+        return result
+        
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error al obtener pólizas de seguro: {str(e)}"
+        )
+
+@router.get("/insurance/stats", response_model=dict)
+async def get_insurance_stats(
+    current_user: User = Depends(get_current_user),
+    request: Request = None
+) -> Any:
+    """
+    Obtener estadísticas de seguros
+    """
+    try:
+        # Estadísticas básicas
+        total_policies = await InsurancePolicy.count()
+        active_policies = await InsurancePolicy.find(InsurancePolicy.status == "activa").count()
+        expired_policies = await InsurancePolicy.find(InsurancePolicy.status == "vencida").count()
+        
+        # Pólizas por vencer (próximos 30 días)
+        expiring_soon_date = datetime.now() + timedelta(days=30)
+        expiring_soon = await InsurancePolicy.find({
+            "end_date": {"$lte": expiring_soon_date},
+            "status": "activa"
+        }).count()
+        
+        # Costo total de primas
+        all_policies = await InsurancePolicy.find().to_list()
+        total_premiums = sum(policy.premium_amount for policy in all_policies if policy.premium_amount)
+        total_coverage = sum(policy.coverage_amount for policy in all_policies if policy.coverage_amount)
+        
+        stats = {
+            "total_policies": total_policies,
+            "active_policies": active_policies,
+            "expired_policies": expired_policies,
+            "expiring_soon": expiring_soon,
+            "total_premiums": round(total_premiums, 2),
+            "total_coverage": round(total_coverage, 2)
+        }
+        
+        return stats
+        
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error al obtener estadísticas de seguros: {str(e)}"
+        )
+
+@router.post("/insurance/", response_model=dict)
+async def create_insurance_policy(
+    policy_data: dict,
+    request: Request = None
+) -> Any:
+    """
+    Crear nueva póliza de seguro
+    """
+    try:
+        # Validar datos básicos
+        required_fields = ['policy_number', 'policy_name', 'insurance_company', 'insurance_type', 'start_date', 'end_date', 'premium_amount', 'coverage_amount']
+        
+        for field in required_fields:
+            if field not in policy_data or not policy_data[field]:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail=f"Campo requerido faltante: {field}"
+                )
+        
+        # Verificar que no exista una póliza con el mismo número
+        existing_policy = await InsurancePolicy.find_one(InsurancePolicy.policy_number == policy_data['policy_number'])
+        if existing_policy:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Ya existe una póliza con el número {policy_data['policy_number']}"
+            )
+        
+        # Crear nueva póliza
+        new_policy = InsurancePolicy(
+            policy_number=policy_data['policy_number'],
+            policy_name=policy_data['policy_name'],
+            insurance_company=policy_data['insurance_company'],
+            insurance_type=policy_data['insurance_type'],
+            status=policy_data.get('status', 'activa'),
+            asset_id=policy_data.get('asset_id'),
+            asset_code=policy_data.get('asset_code'),
+            asset_name=policy_data.get('asset_name'),
+            start_date=datetime.fromisoformat(policy_data['start_date'].replace('Z', '+00:00')),
+            end_date=datetime.fromisoformat(policy_data['end_date'].replace('Z', '+00:00')),
+            premium_amount=float(policy_data['premium_amount']),
+            coverage_amount=float(policy_data['coverage_amount']),
+            deductible=float(policy_data.get('deductible', 0)),
+            coverages=policy_data.get('coverages', []),
+            agent_name=policy_data.get('agent_name'),
+            agent_phone=policy_data.get('agent_phone'),
+            agent_email=policy_data.get('agent_email'),
+            notes=policy_data.get('notes')
+        )
+        
+        # Guardar en base de datos
+        await new_policy.insert()
+        
+        # Convertir a dict para response
+        policy_dict = new_policy.model_dump()
+        policy_dict["id"] = str(new_policy.id)
+        
+        return {
+            "message": "Póliza de seguro creada exitosamente",
+            "policy": policy_dict
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error al crear póliza de seguro: {str(e)}"
+        )
+
+# =========================================================================
+# ENDPOINTS PARA MANTENIMIENTO
+# ============================================================================
+
+@router.get("/maintenance/", response_model=List[dict])
+async def get_maintenance_records(
+    skip: int = 0,
+    limit: int = 100,
+    asset_code: Optional[str] = Query(None, description="Filtrar por código de activo"),
+    status: Optional[str] = Query(None, description="Filtrar por estado"),
+    maintenance_type: Optional[str] = Query(None, description="Filtrar por tipo"),
+    current_user: User = Depends(get_current_user),
+    request: Request = None
+) -> Any:
+    """
+    Obtener registros de mantenimiento
+    """
+    try:
+        query_filters = {}
+        
+        if asset_code:
+            query_filters["asset_code"] = asset_code
+        if status:
+            query_filters["status"] = status
+        if maintenance_type:
+            query_filters["maintenance_type"] = maintenance_type
+        
+        maintenance_records = await MaintenanceRecord.find(query_filters).skip(skip).limit(limit).to_list()
+        
+        # Convertir a dict y enriquecer con información del activo
+        result = []
+        for record in maintenance_records:
+            record_dict = record.model_dump()
+            record_dict["id"] = str(record.id)
+            
+            # Obtener información del activo
+            asset = await LogisticsAsset.find_one(LogisticsAsset.asset_code == record.asset_code)
+            if asset:
+                record_dict["asset_name"] = asset.name
+                record_dict["asset_type"] = asset.asset_type
+                record_dict["asset_location"] = asset.location
+            
+            result.append(record_dict)
+        
+        # Registrar auditoría
+        if request:
+            await AuditService.log_action(
+                action_type=ActionType.VIEW,
+                description=f"Consultó registros de mantenimiento",
+                user=current_user,
+                request=request,
+                resource_type="maintenance_record"
+            )
+        
+        return result
+        
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error al obtener registros de mantenimiento: {str(e)}"
+        )
+
+@router.get("/maintenance/stats", response_model=dict)
+async def get_maintenance_stats(
+    current_user: User = Depends(get_current_user),
+    request: Request = None
+) -> Any:
+    """
+    Obtener estadísticas de mantenimiento
+    """
+    try:
+        # Estadísticas básicas
+        total_records = await MaintenanceRecord.count()
+        completed_records = await MaintenanceRecord.find(MaintenanceRecord.status == "completado").count()
+        scheduled_records = await MaintenanceRecord.find(MaintenanceRecord.status == "programado").count()
+        in_progress_records = await MaintenanceRecord.find(MaintenanceRecord.status == "en_progreso").count()
+        
+        # Mantenimientos vencidos (próximos 7 días)
+        upcoming_date = datetime.now() + timedelta(days=7)
+        upcoming_maintenance = await MaintenanceRecord.find({
+            "next_maintenance_date": {"$lte": upcoming_date},
+            "status": "completado"
+        }).count()
+        
+        # Costo total
+        all_records = await MaintenanceRecord.find().to_list()
+        total_cost = sum(record.actual_cost for record in all_records if record.actual_cost)
+        estimated_cost = sum(record.estimated_cost for record in all_records if record.estimated_cost)
+        
+        stats = {
+            "total_records": total_records,
+            "completed_records": completed_records,
+            "scheduled_records": scheduled_records,
+            "in_progress_records": in_progress_records,
+            "upcoming_maintenance": upcoming_maintenance,
+            "total_cost": round(total_cost, 2),
+            "estimated_cost": round(estimated_cost, 2)
+        }
+        
+        return stats
+        
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error al obtener estadísticas de mantenimiento: {str(e)}"
+        )
+
+# =========================================================================
+# ENDPOINTS MEJORADOS PARA ACTIVOS
+# ============================================================================
+
+@router.get("/assets/stats", response_model=dict)
+async def get_assets_stats(
+    current_user: User = Depends(get_current_user),
+    request: Request = None
+) -> Any:
+    """
+    Obtener estadísticas de activos de logística
+    """
+    try:
+        # Estadísticas básicas
+        total_assets = await LogisticsAsset.count()
+        active_assets = await LogisticsAsset.find(LogisticsAsset.status == "activo").count()
+        maintenance_assets = await LogisticsAsset.find(LogisticsAsset.status == "en_mantenimiento").count()
+        damaged_assets = await LogisticsAsset.find(LogisticsAsset.status == "dañado").count()
+        
+        # Activos por tipo
+        vehicles = await LogisticsAsset.find(LogisticsAsset.asset_type == "vehiculo").count()
+        vessels = await LogisticsAsset.find(LogisticsAsset.asset_type == "embarcacion").count()
+        equipment = await LogisticsAsset.find({
+            "asset_type": {"$in": ["generador", "compresor", "grua", "montacargas"]}
+        }).count()
+        
+        # Valor total de activos
+        all_assets = await LogisticsAsset.find().to_list()
+        total_value = sum(asset.purchase_price for asset in all_assets if asset.purchase_price)
+        
+        stats = {
+            "total_assets": total_assets,
+            "active_assets": active_assets,
+            "maintenance_assets": maintenance_assets,
+            "damaged_assets": damaged_assets,
+            "vehicles": vehicles,
+            "vessels": vessels,
+            "equipment": equipment,
+            "total_value": round(total_value, 2)
+        }
+        
+        return stats
+        
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error al obtener estadísticas de activos: {str(e)}"
+        )
+
+@router.get("/dashboard/overview", response_model=dict)
+async def get_logistics_overview(
+    current_user: User = Depends(get_current_user),
+    request: Request = None
+) -> Any:
+    """
+    Obtener resumen general del módulo de logística
+    """
+    try:
+        # Obtener todas las estadísticas
+        assets_stats = await get_assets_stats(current_user, request)
+        insurance_stats = await get_insurance_stats(current_user, request)
+        maintenance_stats = await get_maintenance_stats(current_user, request)
+        
+        # Alertas y notificaciones
+        alerts = []
+        
+        # Alertas de seguros por vencer
+        if insurance_stats["expiring_soon"] > 0:
+            alerts.append({
+                "type": "warning",
+                "title": "Pólizas por vencer",
+                "message": f"{insurance_stats['expiring_soon']} pólizas vencen en los próximos 30 días",
+                "action_url": "/logistics/insurance"
+            })
+        
+        # Alertas de mantenimiento próximo
+        if maintenance_stats["upcoming_maintenance"] > 0:
+            alerts.append({
+                "type": "info",
+                "title": "Mantenimiento próximo",
+                "message": f"{maintenance_stats['upcoming_maintenance']} activos requieren mantenimiento en 7 días",
+                "action_url": "/logistics/maintenance"
+            })
+        
+        # Alertas de activos en mantenimiento
+        if assets_stats["maintenance_assets"] > 0:
+            alerts.append({
+                "type": "warning",
+                "title": "Activos en mantenimiento",
+                "message": f"{assets_stats['maintenance_assets']} activos actualmente en mantenimiento",
+                "action_url": "/logistics/assets"
+            })
+        
+        overview = {
+            "summary": {
+                "total_assets": assets_stats["total_assets"],
+                "active_policies": insurance_stats["active_policies"],
+                "maintenance_records": maintenance_stats["total_records"],
+                "total_value": assets_stats["total_value"]
+            },
+            "assets": assets_stats,
+            "insurance": insurance_stats,
+            "maintenance": maintenance_stats,
+            "alerts": alerts,
+            "last_updated": datetime.now().isoformat()
+        }
+        
+        return overview
+        
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error al obtener resumen de logística: {str(e)}"
         )
 
 

@@ -10,8 +10,8 @@ class Settings(BaseSettings):
     API_V1_STR: str = "/api/v1"
     
     # Database
-    MONGODB_URL: str = "mongodb://localhost:27017"
-    DATABASE_NAME: str = "erp_db"
+    MONGODB_URL: str = "mongodb+srv://sergiostrada18:7HaqV8DUp0m9obyd@employee-cluster.9f9vbgs.mongodb.net/?retryWrites=true&w=majority&appName=employee-cluster"
+    DATABASE_NAME: str = "siva_erp_db"
     
     # Security
     SECRET_KEY: str = "your-secret-key-here"

@@ -1,0 +1,17 @@
+{
+  "mcp": {
+    "servers": {
+      "MongoDB": {
+        "type": "stdio",
+        "command": "npx",
+        "args": [
+          "-y",
+          "mongodb-mcp-server",
+          "--connectionString",
+          "mongodb+srv://sergiostrada18:7HaqV8DUp0m9obyd@employee-cluster.9f9vbgs.mongodb.net/siva_erp_db",
+          "--readOnly"
+        ]
+      }
+    }
+  }
+}

@@ -14,7 +14,7 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
+# lib/  # Commented out to allow Flutter lib/ directory
 lib64/
 parts/
 sdist/
@@ -139,8 +139,11 @@ frontend/build/
 frontend/.flutter_plugins
 frontend/.flutter_plugins_dependencies
 
-# Web specific
-frontend/web/
+# Include Flutter lib directory explicitly
+!frontend/lib/
+
+# Web specific (commented out to include web files)
+# frontend/web/
 
 # VS Code
 .vscode/

@@ -1,0 +1,15 @@
+{
+  "name": "siva-erp-frontend",
+  "version": 2,
+  "public": true,
+  "outputDirectory": "frontend/build/web",
+  "buildCommand": "cd frontend && flutter build web --release --web-renderer html",
+  "installCommand": "flutter --version",
+  "framework": null,
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "/index.html"
+    }
+  ]
+}

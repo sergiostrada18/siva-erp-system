@@ -1,0 +1,48 @@
+# Auto-generated files
+*.g.dart
+*.freezed.dart
+*.config.dart
+
+# IDE files
+.vscode/
+.idea/
+
+# Build artifacts
+build/
+.dart_tool/
+
+# Dependencies
+.packages
+.pub-cache/
+.pub/
+
+# iOS
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/Flutter.framework
+ios/Flutter/Flutter.podspec
+
+# Android
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+android/key.properties
+
+# Web
+web/
+
+# Coverage
+coverage/
+
+# macOS
+macos/
+
+# Windows
+windows/
+
+# Linux
+linux/
+
+# Logs
+*.log

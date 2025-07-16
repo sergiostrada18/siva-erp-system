@@ -62,7 +62,11 @@ class _DashboardPageState extends State<DashboardPage> {
     setState(() {
       _selectedIndex = index;
     });
-    // context.go(_navigationItems[index].route);
+    
+    // Navigate to the actual route for employees
+    if (index == 1) {
+      context.go(_navigationItems[index].route);
+    }
   }
 
   @override

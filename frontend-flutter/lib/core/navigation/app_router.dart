@@ -6,6 +6,7 @@ import '../../../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../../../features/auth/presentation/bloc/auth_state.dart';
 import '../../../../features/auth/presentation/pages/login_page.dart';
 import '../../../../features/dashboard/presentation/pages/dashboard_page.dart';
+import '../../../../features/employee/presentation/pages/employee_list_page.dart';
 
 /// App router configuration
 class AppRouter {
@@ -48,7 +49,7 @@ class AppRouter {
         GoRoute(
           path: RouteConstants.employees,
           name: 'employees',
-          builder: (context, state) => const Placeholder(), // TODO: Implement
+          builder: (context, state) => const EmployeeListPage(),
         ),
 
         GoRoute(

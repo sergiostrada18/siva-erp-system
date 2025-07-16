@@ -1,10 +1,9 @@
 from typing import List, Union
-from pydantic_settings import BaseSettings
-from pydantic import field_validator
+from pydantic import BaseModel, field_validator
 import os
 
 
-class Settings(BaseSettings):
+class Settings(BaseModel):
     PROJECT_NAME: str = "Sistema ERP Integral"
     VERSION: str = "1.0.0"
     API_V1_STR: str = "/api/v1"
@@ -48,7 +47,10 @@ class Settings(BaseSettings):
     # Reloj Checador
     CHECADOR_DB_PATH: str = ""
     
-    model_config = {"env_file": ".env", "case_sensitive": True, "extra": "ignore"}
+    class Config:
+        env_file = ".env"
+        case_sensitive = True
+        extra = "ignore"
 
 
 settings = Settings()

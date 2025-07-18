@@ -77,6 +77,12 @@ class StorageUtil {
     return token != null && token.isNotEmpty;
   }
 
+  /// Obtener rol del usuario
+  static Future<String?> getUserRole() async {
+    final userData = await getUserData();
+    return userData?['role'];
+  }
+
   /// Obtener string genérico
   static Future<String?> getString(String key) async {
     final prefs = await SharedPreferences.getInstance();

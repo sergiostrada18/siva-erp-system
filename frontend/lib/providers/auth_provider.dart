@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../models/user.dart';
 import '../services/api_service.dart';
 import '../models/permissions.dart';
 import './permission_provider.dart';
+import '../utils/storage_util.dart';
 
 class AuthProvider with ChangeNotifier {
   final ApiService _apiService = ApiService();
@@ -24,20 +24,19 @@ class AuthProvider with ChangeNotifier {
   // Initialize auth state from stored preferences
   Future<void> initializeAuth() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final storedToken = prefs.getString('auth_token');
-      final storedEmail = prefs.getString('user_email');
+      final storedToken = await StorageUtil.getToken();
+      final storedUserData = await StorageUtil.getUserData();
       
-      if (storedToken != null && storedEmail != null) {
+      if (storedToken != null && storedUserData != null) {
         _token = storedToken;
         _apiService.setToken(storedToken);
         _user = User(
-          id: '1',
-          email: storedEmail,
-          fullName: prefs.getString('user_name') ?? 'Usuario',
-          role: prefs.getString('user_role') ?? 'admin', // Cambiar a admin por defecto
-          isActive: true,
-          createdAt: DateTime.now(),
+          id: storedUserData['id'] ?? '1',
+          email: storedUserData['email'] ?? 'admin@erp.com',
+          fullName: storedUserData['fullName'] ?? 'Usuario',
+          role: storedUserData['role'] ?? 'admin',
+          isActive: storedUserData['isActive'] ?? true,
+          createdAt: DateTime.parse(storedUserData['createdAt'] ?? DateTime.now().toIso8601String()),
         );
         _permissionProvider.setUserRoleFromString(_user!.role);
         notifyListeners();
@@ -64,20 +63,29 @@ class AuthProvider with ChangeNotifier {
       _token = response['access_token'];
       _apiService.setToken(_token!);
       
-      // Store token and user info
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('auth_token', _token!);
-      await prefs.setString('user_email', email);
-      await prefs.setString('user_name', 'Usuario');
-      await prefs.setString('user_role', 'admin');
+      // Store token using StorageUtil
+      await StorageUtil.saveToken(_token!);
+      
+      // Create user data
+      final userData = {
+        'id': '1',
+        'email': email,
+        'fullName': 'Usuario Administrador',
+        'role': 'admin',
+        'isActive': true,
+        'createdAt': DateTime.now().toIso8601String(),
+      };
+      
+      // Store user data using StorageUtil
+      await StorageUtil.saveUserData(userData);
       
       _user = User(
-        id: '1',
-        email: email,
-        fullName: 'Usuario',
-        role: 'admin', // Asignar rol de admin
-        isActive: true,
-        createdAt: DateTime.now(),
+        id: userData['id'] as String,
+        email: userData['email'] as String,
+        fullName: userData['fullName'] as String,
+        role: userData['role'] as String,
+        isActive: userData['isActive'] as bool,
+        createdAt: DateTime.parse(userData['createdAt'] as String),
       );
       
       _permissionProvider.setUserRoleFromString(_user!.role);
@@ -112,12 +120,9 @@ class AuthProvider with ChangeNotifier {
 
   Future<void> logout() async {
     try {
-      // Clear stored preferences
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.remove('auth_token');
-      await prefs.remove('user_email');
-      await prefs.remove('user_name');
-      await prefs.remove('user_role');
+      // Clear stored data using StorageUtil
+      await StorageUtil.removeToken();
+      await StorageUtil.removeUserData();
       
       // Clear local state
       _user = null;

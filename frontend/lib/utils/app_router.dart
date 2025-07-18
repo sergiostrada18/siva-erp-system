@@ -37,6 +37,8 @@ import '../screens/logistics/maintenance/maintenance_management_screen.dart';
 import '../screens/logistics/insurance/insurance_management_screen.dart';
 import '../features/logistics/presentation/pages/fuel_request_page.dart';
 import '../features/logistics/presentation/pages/logistics_page.dart';
+// User Management Module imports
+import '../features/user_management/presentation/pages/user_management_page.dart';
 // TODO: Implement missing logistics screens
 // import '../screens/logistics/assets/logistics_assets_screen.dart';
 // import '../screens/logistics/fuel/fuel_requests_screen.dart';
@@ -411,6 +413,16 @@ class AppRouter {
               ),
             ),
 
+            // Gestión de Usuarios
+            GoRoute(
+              path: '/dashboard/user-management',
+              name: 'user-management',
+              pageBuilder: (context, state) => CustomTransitions.slideFromRight(
+                state.pageKey,
+                const UserManagementPage(),
+              ),
+            ),
+
             // Módulo de TI
             GoRoute(
               path: '/dashboard/it',
@@ -438,6 +450,17 @@ class AppRouter {
                     state.pageKey,
                     const ITTicketsPage(),
                   ),
+                  routes: [
+                    // Detalles de ticket
+                    GoRoute(
+                      path: '/details',
+                      name: 'it-tickets-details',
+                      pageBuilder: (context, state) => CustomTransitions.slideFromRight(
+                        state.pageKey,
+                        const ITTicketsPage(), // Por ahora usar la misma página
+                      ),
+                    ),
+                  ],
                 ),
                 // Activos IT
                 GoRoute(

@@ -166,7 +166,7 @@ class NotificationService:
             ]
         
         # Contar total
-        total = await Notification.count(query)
+        total = await Notification.find(query).count()
         
         # Obtener notificaciones paginadas
         notifications = await Notification.find(query) \
@@ -267,45 +267,45 @@ class NotificationService:
         """Obtener estadísticas de notificaciones del usuario"""
         
         # Contar por estado
-        total_notifications = await Notification.count({"user_id": user_id})
-        unread_count = await Notification.count({
+        total_notifications = await Notification.find({"user_id": user_id}).count()
+        unread_count = await Notification.find({
             "user_id": user_id,
             "status": NotificationStatus.UNREAD
-        })
-        read_count = await Notification.count({
+        }).count()
+        read_count = await Notification.find({
             "user_id": user_id,
             "status": NotificationStatus.READ
-        })
-        archived_count = await Notification.count({
+        }).count()
+        archived_count = await Notification.find({
             "user_id": user_id,
             "status": NotificationStatus.ARCHIVED
-        })
+        }).count()
         
         # Contar por categoría
         by_category = {}
         for category in NotificationCategory:
-            count = await Notification.count({
+            count = await Notification.find({
                 "user_id": user_id,
                 "category": category
-            })
+            }).count()
             by_category[category.value] = count
         
         # Contar por tipo
         by_type = {}
         for type in NotificationType:
-            count = await Notification.count({
+            count = await Notification.find({
                 "user_id": user_id,
                 "type": type
-            })
+            }).count()
             by_type[type.value] = count
         
         # Contar por prioridad
         by_priority = {}
         for priority in NotificationPriority:
-            count = await Notification.count({
+            count = await Notification.find({
                 "user_id": user_id,
                 "priority": priority
-            })
+            }).count()
             by_priority[priority.value] = count
         
         return NotificationStatsResponse(

@@ -1,11 +1,12 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import '../core/config/environment_config.dart';
 
 // 📋 REF: API_INTEGRATION_GUIDE.md - API Conventions
 // 🔐 Incluir headers de autorización en requests protegidos
 
 class ApiService {
-  static const String baseUrl = 'http://localhost:8000/api/v1';
+  static String get baseUrl => EnvironmentConfig.apiUrl;
   late Dio _dio;
   String? _token;
   

@@ -1,9 +1,11 @@
 // Constantes para el sistema ERP
 
+import '../core/config/environment_config.dart';
+
 class Constants {
   // URLs y configuración de API
-  static const String baseUrl = 'http://localhost:8000';
-  static const String apiUrl = '$baseUrl/api/v1';
+  static String get baseUrl => EnvironmentConfig.baseUrl;
+  static String get apiUrl => EnvironmentConfig.apiUrl;
   static const String apiVersion = 'v1';
   
   // Configuración de la aplicación

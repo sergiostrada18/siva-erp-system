@@ -3,6 +3,7 @@
 
 import 'package:get_it/get_it.dart';
 import 'package:dio/dio.dart';
+import '../../../core/config/environment_config.dart';
 
 // Domain
 import '../domain/repositories/it_asset_repository.dart';
@@ -46,7 +47,7 @@ class ITServiceLocator {
       final dio = Dio();
       
       // Configurar Dio con interceptores
-      dio.options.baseUrl = 'http://localhost:8000/api/v1';
+      dio.options.baseUrl = EnvironmentConfig.apiUrl;
       dio.options.connectTimeout = const Duration(seconds: 30);
       dio.options.receiveTimeout = const Duration(seconds: 30);
       dio.options.sendTimeout = const Duration(seconds: 30);

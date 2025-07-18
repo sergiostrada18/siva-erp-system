@@ -502,6 +502,17 @@ class _DashboardShellState extends State<DashboardShell> {
               isSelected: currentLocation == '/dashboard/role-permissions',
             ),
           ),
+          // Gestión de Usuarios - Solo administradores
+          PermissionMenuItem(
+            permission: Permission.manageUsers,
+            child: _buildSidebarItem(
+              context: context,
+              icon: Icons.people_alt,
+              title: 'Gestión de Usuarios',
+              route: '/dashboard/user-management',
+              isSelected: currentLocation == '/dashboard/user-management',
+            ),
+          ),
 
           const SizedBox(height: 16),
 

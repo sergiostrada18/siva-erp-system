@@ -121,5 +121,11 @@ async def read_users_me(current_user: User = Depends(get_current_user)):
         full_name=current_user.full_name,
         is_active=current_user.is_active,
         role=current_user.role,
-        created_at=current_user.created_at.isoformat()
+        status=current_user.status,
+        department=current_user.department,
+        phone_number=current_user.phone_number,
+        must_change_password=current_user.must_change_password,
+        permissions=current_user.permissions or [],
+        created_at=current_user.created_at.isoformat(),
+        updated_at=current_user.updated_at.isoformat() if current_user.updated_at else current_user.created_at.isoformat()
     )

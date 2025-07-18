@@ -32,6 +32,10 @@ import 'features/logistics/data/repositories/logistics_asset_repository_impl.dar
 import 'features/logistics/data/datasources/logistics_asset_remote_datasource_impl.dart';
 import 'services/api_service.dart';
 import 'features/it_management/services/service_locator.dart' as it_locator;
+import 'features/it_management/presentation/bloc/it_ticket_cubit.dart';
+// User Management Module imports
+import 'features/user_management/services/user_management_service_locator.dart' as user_locator;
+import 'features/user_management/presentation/bloc/user_management_cubit.dart';
 // Construction module imports - Temporarily commented out
 // import 'features/construction/presentation/bloc/project_bloc.dart';
 // import 'features/construction/presentation/bloc/supervisor_bloc.dart';
@@ -49,6 +53,9 @@ void main() async {
   
   // Inicializar servicios del módulo IT
   await it_locator.ITServiceLocator.init();
+  
+  // Inicializar servicios del módulo User Management
+  await user_locator.UserManagementServiceLocator.init();
   
   // Inicializar inyección de dependencias
   // await di.init();
@@ -112,6 +119,14 @@ class _MyAppState extends State<MyApp> {
           ),
           BlocProvider<CustodyBloc>(
             create: (context) => CustodyBloc(apiService: ApiService()),
+          ),
+          // IT Management Module Provider
+          BlocProvider<ITTicketCubit>(
+            create: (context) => it_locator.ITServiceLocator.itTicketCubit,
+          ),
+          // User Management Module Provider
+          BlocProvider<UserManagementCubit>(
+            create: (context) => user_locator.UserManagementServiceLocator.userManagementCubit,
           ),
         ],
         child: Consumer<AuthProvider>(

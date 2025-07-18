@@ -205,7 +205,7 @@ class _LoansScreenState extends State<LoansScreen> {
       margin: const EdgeInsets.only(bottom: 12),
       child: ExpansionTile(
         leading: CircleAvatar(
-          backgroundColor: _getStatusColor(loan.status).withOpacity(0.2),
+          backgroundColor: _getStatusColor(loan.status).withValues(alpha: 0.2),
           child: Icon(
             _getStatusIcon(loan.status),
             color: _getStatusColor(loan.status),
@@ -242,7 +242,7 @@ class _LoansScreenState extends State<LoansScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
-                color: _getStatusColor(loan.status).withOpacity(0.1),
+                color: _getStatusColor(loan.status).withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(

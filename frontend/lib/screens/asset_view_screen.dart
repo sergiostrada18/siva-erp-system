@@ -140,7 +140,7 @@ class _AssetViewScreenState extends State<AssetViewScreen> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: _getStatusColor(_asset!.status).withOpacity(0.1),
+                color: _getStatusColor(_asset!.status).withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(

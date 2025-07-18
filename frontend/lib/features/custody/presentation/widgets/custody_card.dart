@@ -27,7 +27,7 @@ class CustodyCard extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
         side: BorderSide(
-          color: _getStatusColor(custody.status).withOpacity(0.2),
+          color: _getStatusColor(custody.status).withValues(alpha: 0.2),
           width: 1,
         ),
       ),
@@ -57,10 +57,10 @@ class CustodyCard extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           decoration: BoxDecoration(
-            color: _getStatusColor(custody.status).withOpacity(0.1),
+            color: _getStatusColor(custody.status).withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(6),
             border: Border.all(
-              color: _getStatusColor(custody.status).withOpacity(0.3),
+              color: _getStatusColor(custody.status).withValues(alpha: 0.3),
             ),
           ),
           child: Text(
@@ -77,9 +77,9 @@ class CustodyCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
-              color: Colors.red.withOpacity(0.1),
+              color: Colors.red.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(6),
-              border: Border.all(color: Colors.red.withOpacity(0.3)),
+              border: Border.all(color: Colors.red.withValues(alpha: 0.3)),
             ),
             child: const Text(
               'VENCIDO',
@@ -224,7 +224,7 @@ class CustodyCard extends StatelessWidget {
               Icon(
                 _getAssetIcon(asset.assetType),
                 size: 12,
-                color: color.withOpacity(0.7),
+                color: color.withValues(alpha: 0.7),
               ),
               const SizedBox(width: 6),
               Expanded(
@@ -232,7 +232,7 @@ class CustodyCard extends StatelessWidget {
                   '${asset.assetCode} - ${asset.assetName}',
                   style: TextStyle(
                     fontSize: 11,
-                    color: color.withOpacity(0.9),
+                    color: color.withValues(alpha: 0.9),
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -248,7 +248,7 @@ class CustodyCard extends StatelessWidget {
               style: TextStyle(
                 fontSize: 11,
                 fontStyle: FontStyle.italic,
-                color: color.withOpacity(0.7),
+                color: color.withValues(alpha: 0.7),
               ),
             ),
           ),
@@ -314,7 +314,7 @@ class CustodyCard extends StatelessWidget {
             icon: const Icon(Icons.assignment_return),
             tooltip: 'Devolución Parcial',
             style: IconButton.styleFrom(
-              backgroundColor: Colors.orange.withOpacity(0.1),
+              backgroundColor: Colors.orange.withValues(alpha: 0.1),
               foregroundColor: Colors.orange,
             ),
           ),
@@ -324,7 +324,7 @@ class CustodyCard extends StatelessWidget {
           icon: const Icon(Icons.assignment_returned),
           tooltip: 'Devolver Todo',
           style: IconButton.styleFrom(
-            backgroundColor: Colors.green.withOpacity(0.1),
+            backgroundColor: Colors.green.withValues(alpha: 0.1),
             foregroundColor: Colors.green,
           ),
         ),

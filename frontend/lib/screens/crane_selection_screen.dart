@@ -106,7 +106,7 @@ class _CraneSelectionScreenState extends State<CraneSelectionScreen> {
                 width: 60,
                 height: 60,
                 decoration: BoxDecoration(
-                  color: _getCraneStatusColor(crane).withOpacity(0.1),
+                  color: _getCraneStatusColor(crane).withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Icon(
@@ -428,7 +428,7 @@ class _CraneSelectionScreenState extends State<CraneSelectionScreen> {
                 color: Colors.white,
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.grey.withOpacity(0.3),
+                    color: Colors.grey.withValues(alpha: 0.3),
                     spreadRadius: 1,
                     blurRadius: 5,
                     offset: const Offset(0, -2),

@@ -212,7 +212,7 @@ class AppStyles {
   static BoxDecoration liftingCardDecoration = BoxDecoration(
     color: cardColor,
     borderRadius: mediumRadius,
-    border: Border.all(color: liftingPrimaryColor.withOpacity(0.2)),
+    border: Border.all(color: liftingPrimaryColor.withValues(alpha: 0.2)),
     boxShadow: cardShadow,
   );
   

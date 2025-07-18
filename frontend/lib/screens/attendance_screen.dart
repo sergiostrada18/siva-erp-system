@@ -66,7 +66,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with SingleTickerPr
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Colors.indigo.shade700.withOpacity(0.1),
+                    color: Colors.indigo.shade700.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Icon(Icons.access_time, size: 24, color: Colors.indigo.shade700),
@@ -502,7 +502,7 @@ class AttendanceHistoryCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 8),
       child: ListTile(
         leading: CircleAvatar(
-          backgroundColor: _getStatusColor(attendance.status).withOpacity(0.1),
+          backgroundColor: _getStatusColor(attendance.status).withValues(alpha: 0.1),
           child: Icon(
             _getStatusIcon(attendance.status),
             color: _getStatusColor(attendance.status),
@@ -524,7 +524,7 @@ class AttendanceHistoryCard extends StatelessWidget {
         trailing: Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           decoration: BoxDecoration(
-            color: _getStatusColor(attendance.status).withOpacity(0.1),
+            color: _getStatusColor(attendance.status).withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Text(

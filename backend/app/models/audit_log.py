@@ -21,6 +21,8 @@ class ActionType(str, Enum):
     ASSET_UPDATE = "asset_update"
     ASSET_DELETE = "asset_delete"
     ASSET_VIEW = "asset_view"
+    ASSET_ASSIGN = "asset_assign"
+    ASSET_UNASSIGN = "asset_unassign"
     ASSET_PHOTO_UPLOAD = "asset_photo_upload"
     ASSET_PHOTO_DELETE = "asset_photo_delete"
     ASSET_PHOTO_UPDATE = "asset_photo_update"

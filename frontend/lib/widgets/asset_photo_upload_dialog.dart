@@ -398,7 +398,7 @@ class AssetPhotoGallery extends StatelessWidget {
                   begin: Alignment.bottomCenter,
                   end: Alignment.topCenter,
                   colors: [
-                    Colors.black.withOpacity(0.7),
+                    Colors.black.withValues(alpha: 0.7),
                     Colors.transparent,
                   ],
                 ),
@@ -436,7 +436,7 @@ class AssetPhotoGallery extends StatelessWidget {
             right: 4,
             child: Container(
               decoration: BoxDecoration(
-                color: Colors.red.withOpacity(0.8),
+                color: Colors.red.withValues(alpha: 0.8),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: IconButton(

@@ -222,8 +222,8 @@ class _ReportsPageState extends State<ReportsPage>
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              stat.color.withOpacity(0.1),
-              stat.color.withOpacity(0.05),
+              stat.color.withValues(alpha: 0.1),
+              stat.color.withValues(alpha: 0.05),
             ],
           ),
         ),
@@ -237,7 +237,7 @@ class _ReportsPageState extends State<ReportsPage>
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: stat.color.withOpacity(0.2),
+                      color: stat.color.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Icon(
@@ -497,7 +497,7 @@ class _ReportsPageState extends State<ReportsPage>
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: report.color.withOpacity(0.1),
+                  color: report.color.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(
@@ -641,7 +641,7 @@ class _ReportsPageState extends State<ReportsPage>
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: color.withOpacity(0.1),
+                      color: color.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Icon(
@@ -680,9 +680,9 @@ class _ReportsPageState extends State<ReportsPage>
               Container(
                 height: 120,
                 decoration: BoxDecoration(
-                  color: color.withOpacity(0.05),
+                  color: color.withValues(alpha: 0.05),
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: color.withOpacity(0.2)),
+                  border: Border.all(color: color.withValues(alpha: 0.2)),
                 ),
                 child: Center(
                   child: Column(
@@ -691,7 +691,7 @@ class _ReportsPageState extends State<ReportsPage>
                       Icon(
                         Icons.show_chart,
                         size: 48,
-                        color: color.withOpacity(0.5),
+                        color: color.withValues(alpha: 0.5),
                       ),
                       const SizedBox(height: 8),
                       Text(

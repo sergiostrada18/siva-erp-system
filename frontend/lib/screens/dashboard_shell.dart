@@ -49,6 +49,9 @@ class _DashboardShellState extends State<DashboardShell> {
       if (currentLocation.startsWith('/dashboard/logistics') && !_expandedMenus.contains('/dashboard/logistics')) {
         _expandedMenus.add('/dashboard/logistics');
       }
+      if (currentLocation.startsWith('/dashboard/it-management') && !_expandedMenus.contains('/dashboard/it-management')) {
+        _expandedMenus.add('/dashboard/it-management');
+      }
     });
   }
 
@@ -274,7 +277,7 @@ class _DashboardShellState extends State<DashboardShell> {
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(2, 0),
           ),
@@ -440,6 +443,17 @@ class _DashboardShellState extends State<DashboardShell> {
               title: 'TI',
               route: '/dashboard/it',
               isSelected: currentLocation.startsWith('/dashboard/it'),
+            ),
+          ),
+          // Nuevo módulo de Gestión de TI con notificaciones push
+          PermissionMenuItem(
+            anyPermissions: [Permission.viewItAssets, Permission.viewItTickets],
+            child: _buildSidebarItem(
+              context: context,
+              icon: Icons.laptop_mac,
+              title: 'Gestión de TI',
+              route: '/dashboard/it-management',
+              isSelected: currentLocation.startsWith('/dashboard/it-management'),
             ),
           ),
           // Módulo de Izaje (temporalmente sin permisos estrictos)
@@ -618,9 +632,9 @@ class _DashboardShellState extends State<DashboardShell> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                 decoration: BoxDecoration(
-                  color: isSelected ? Theme.of(context).primaryColor.withOpacity(0.1) : null,
+                  color: isSelected ? Theme.of(context).primaryColor.withValues(alpha: 0.1) : null,
                   borderRadius: BorderRadius.circular(8),
-                  border: isSelected ? Border.all(color: Theme.of(context).primaryColor.withOpacity(0.3)) : null,
+                  border: isSelected ? Border.all(color: Theme.of(context).primaryColor.withValues(alpha: 0.3)) : null,
                 ),
                 child: Row(
                   children: [
@@ -675,7 +689,7 @@ class _DashboardShellState extends State<DashboardShell> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              color: isSelected ? Theme.of(context).primaryColor.withOpacity(0.1) : null,
+              color: isSelected ? Theme.of(context).primaryColor.withValues(alpha: 0.1) : null,
               borderRadius: BorderRadius.circular(6),
             ),
             child: Row(

@@ -60,7 +60,7 @@ class CustodyDetailDialog extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: _getStatusColor(custody.status).withOpacity(0.1),
+        color: _getStatusColor(custody.status).withValues(alpha: 0.1),
         borderRadius: const BorderRadius.only(
           topLeft: Radius.circular(16),
           topRight: Radius.circular(16),
@@ -71,7 +71,7 @@ class CustodyDetailDialog extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: _getStatusColor(custody.status).withOpacity(0.2),
+              color: _getStatusColor(custody.status).withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(
@@ -138,7 +138,7 @@ class CustodyDetailDialog extends StatelessWidget {
             onPressed: () => Navigator.of(context).pop(),
             icon: const Icon(Icons.close),
             style: IconButton.styleFrom(
-              backgroundColor: Colors.white.withOpacity(0.8),
+              backgroundColor: Colors.white.withValues(alpha: 0.8),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),
               ),
@@ -291,10 +291,10 @@ class CustodyDetailDialog extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: _getAssetStatusColor(asset.status).withOpacity(0.1),
+        color: _getAssetStatusColor(asset.status).withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: _getAssetStatusColor(asset.status).withOpacity(0.3),
+          color: _getAssetStatusColor(asset.status).withValues(alpha: 0.3),
         ),
       ),
       child: Column(
@@ -484,9 +484,9 @@ class CustodyDetailDialog extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withOpacity(0.3)),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

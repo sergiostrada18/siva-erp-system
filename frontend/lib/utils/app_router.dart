@@ -17,6 +17,10 @@ import '../screens/custody_assignment_screen.dart';
 import '../features/custody/presentation/pages/custody_page.dart';
 import '../screens/audit_logs_screen.dart';
 import '../screens/it_dashboard_screen.dart';
+import '../features/it_management/presentation/pages/it_dashboard_page.dart';
+import '../features/it_management/presentation/pages/it_tickets_page.dart';
+import '../features/it_management/presentation/pages/it_assets_page.dart';
+import '../features/it_management/presentation/pages/it_maintenance_page.dart';
 import '../screens/procurement_main_screen.dart';
 import '../screens/hr_dashboard_screen.dart';
 import '../screens/hr/weekly_payroll_screen.dart';
@@ -415,6 +419,45 @@ class AppRouter {
                 state.pageKey,
                 const ITDashboardScreen(),
               ),
+            ),
+
+            // Módulo de Gestión de TI - Dashboard Principal
+            GoRoute(
+              path: '/dashboard/it-management',
+              name: 'it-management',
+              pageBuilder: (context, state) => CustomTransitions.slideFromRight(
+                state.pageKey,
+                const ITDashboardPage(),
+              ),
+              routes: [
+                // Tickets IT
+                GoRoute(
+                  path: '/tickets',
+                  name: 'it-tickets',
+                  pageBuilder: (context, state) => CustomTransitions.slideFromRight(
+                    state.pageKey,
+                    const ITTicketsPage(),
+                  ),
+                ),
+                // Activos IT
+                GoRoute(
+                  path: '/assets',
+                  name: 'it-assets',
+                  pageBuilder: (context, state) => CustomTransitions.slideFromRight(
+                    state.pageKey,
+                    const ITAssetsPage(),
+                  ),
+                ),
+                // Mantenimientos IT
+                GoRoute(
+                  path: '/maintenance',
+                  name: 'it-maintenance',
+                  pageBuilder: (context, state) => CustomTransitions.slideFromRight(
+                    state.pageKey,
+                    const ITMaintenancePage(),
+                  ),
+                ),
+              ],
             ),
 
             // Módulo de Izaje

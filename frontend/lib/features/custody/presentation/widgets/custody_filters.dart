@@ -139,7 +139,7 @@ class _CustodyFiltersState extends State<CustodyFilters> {
         tooltip: 'Limpiar filtros',
         style: IconButton.styleFrom(
           backgroundColor: hasFilters 
-              ? const Color(0xFF64748B).withOpacity(0.1)
+              ? const Color(0xFF64748B).withValues(alpha: 0.1)
               : Colors.grey[100],
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),

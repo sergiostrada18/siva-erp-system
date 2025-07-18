@@ -76,4 +76,22 @@ class StorageUtil {
     final token = await getToken();
     return token != null && token.isNotEmpty;
   }
+
+  /// Obtener string genérico
+  static Future<String?> getString(String key) async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(key);
+  }
+
+  /// Guardar string genérico
+  static Future<void> setString(String key, String value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(key, value);
+  }
+
+  /// Eliminar clave específica
+  static Future<void> remove(String key) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(key);
+  }
 }

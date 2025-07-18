@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
+// Dependency Injection
+// import 'core/injection/injection_container.dart' as di;
+
 import 'utils/app_router.dart';
 import 'providers/auth_provider.dart';
 import 'providers/employee_provider.dart';
@@ -27,6 +31,7 @@ import 'features/custody/presentation/bloc/custody_bloc.dart';
 import 'features/logistics/data/repositories/logistics_asset_repository_impl.dart';
 import 'features/logistics/data/datasources/logistics_asset_remote_datasource_impl.dart';
 import 'services/api_service.dart';
+import 'features/it_management/services/service_locator.dart' as it_locator;
 // Construction module imports - Temporarily commented out
 // import 'features/construction/presentation/bloc/project_bloc.dart';
 // import 'features/construction/presentation/bloc/supervisor_bloc.dart';
@@ -41,6 +46,13 @@ import 'services/api_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  
+  // Inicializar servicios del módulo IT
+  await it_locator.ITServiceLocator.init();
+  
+  // Inicializar inyección de dependencias
+  // await di.init();
+  
   runApp(const MyApp());
 }
 

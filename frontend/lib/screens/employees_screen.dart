@@ -62,7 +62,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: const Color(0xFF3B82F6).withOpacity(0.1),
+              color: const Color(0xFF3B82F6).withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
             ),
             child: const Icon(
@@ -368,7 +368,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -390,7 +390,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
               children: [
                 CircleAvatar(
                   radius: 30,
-                  backgroundColor: const Color(0xFF3B82F6).withOpacity(0.1),
+                  backgroundColor: const Color(0xFF3B82F6).withValues(alpha: 0.1),
                   child: Text(
                     employee.fullName.split(' ').map((e) => e[0]).take(2).join(),
                     style: const TextStyle(
@@ -439,8 +439,8 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
                     color: employee.status == 'activo' 
-                        ? const Color(0xFF10B981).withOpacity(0.1)
-                        : const Color(0xFFEF4444).withOpacity(0.1),
+                        ? const Color(0xFF10B981).withValues(alpha: 0.1)
+                        : const Color(0xFFEF4444).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
@@ -468,7 +468,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
         leading: CircleAvatar(
-          backgroundColor: const Color(0xFF3B82F6).withOpacity(0.1),
+          backgroundColor: const Color(0xFF3B82F6).withValues(alpha: 0.1),
           child: Text(
             employee.fullName.split(' ').map((e) => e[0]).take(2).join(),
             style: const TextStyle(
@@ -513,8 +513,8 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
                 color: employee.status == 'activo' 
-                    ? const Color(0xFF10B981).withOpacity(0.1)
-                    : const Color(0xFFEF4444).withOpacity(0.1),
+                    ? const Color(0xFF10B981).withValues(alpha: 0.1)
+                    : const Color(0xFFEF4444).withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(

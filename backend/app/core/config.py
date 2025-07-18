@@ -1,16 +1,17 @@
 from typing import List, Union
 from pydantic import BaseModel, field_validator
+from pydantic_settings import BaseSettings
 import os
 
 
-class Settings(BaseModel):
+class Settings(BaseSettings):
     PROJECT_NAME: str = "Sistema ERP Integral"
     VERSION: str = "1.0.0"
     API_V1_STR: str = "/api/v1"
     
-    # Database
-    MONGODB_URL: str = "mongodb+srv://sergiostrada18:7HaqV8DUp0m9obyd@employee-cluster.9f9vbgs.mongodb.net/?retryWrites=true&w=majority&appName=employee-cluster"
-    DATABASE_NAME: str = "siva_erp_db"
+    # Database - These will be overridden by .env file
+    MONGODB_URL: str = "mongodb://localhost:27017"
+    DATABASE_NAME: str = "erp_db"
     
     # Security
     SECRET_KEY: str = "your-secret-key-here"
@@ -47,10 +48,11 @@ class Settings(BaseModel):
     # Reloj Checador
     CHECADOR_DB_PATH: str = ""
     
-    class Config:
-        env_file = ".env"
-        case_sensitive = True
-        extra = "ignore"
+    model_config = {
+        "env_file": ".env",
+        "case_sensitive": True,
+        "extra": "ignore"
+    }
 
 
 settings = Settings()

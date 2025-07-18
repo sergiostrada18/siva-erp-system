@@ -82,7 +82,7 @@ class _ITDashboardScreenState extends State<ITDashboardScreen> with TickerProvid
         color: Colors.white,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 4,
             offset: const Offset(0, 2),
           ),
@@ -335,7 +335,7 @@ class _ITDashboardScreenState extends State<ITDashboardScreen> with TickerProvid
               priority,
               style: const TextStyle(fontSize: 12),
             ),
-            backgroundColor: priorityColor.withOpacity(0.2),
+            backgroundColor: priorityColor.withValues(alpha: 0.2),
           ),
         ],
       ),
@@ -484,13 +484,13 @@ class _ITDashboardScreenState extends State<ITDashboardScreen> with TickerProvid
         DataCell(
           Chip(
             label: Text(status, style: const TextStyle(fontSize: 12)),
-            backgroundColor: statusColor.withOpacity(0.2),
+            backgroundColor: statusColor.withValues(alpha: 0.2),
           ),
         ),
         DataCell(
           Chip(
             label: Text(priority, style: const TextStyle(fontSize: 12)),
-            backgroundColor: priorityColor.withOpacity(0.2),
+            backgroundColor: priorityColor.withValues(alpha: 0.2),
           ),
         ),
         DataCell(Text(assignee)),

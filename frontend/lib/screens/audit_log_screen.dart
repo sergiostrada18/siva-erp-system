@@ -211,8 +211,8 @@ class _AuditLogScreenState extends State<AuditLogScreen> {
       child: ListTile(
         leading: CircleAvatar(
           backgroundColor: isSuccess 
-              ? Colors.green.withOpacity(0.1)
-              : Colors.red.withOpacity(0.1),
+              ? Colors.green.withValues(alpha: 0.1)
+              : Colors.red.withValues(alpha: 0.1),
           child: Icon(
             isSuccess ? Icons.check_circle : Icons.error,
             color: isSuccess ? Colors.green : Colors.red,

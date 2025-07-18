@@ -37,15 +37,16 @@ async def get_it_assets(
     if location:
         query_filters["location"] = {"$regex": location, "$options": "i"}
     if assigned_to:
-        query_filters["assigned_to"] = assigned_to
+        query_filters["assigned_to_employee_id"] = assigned_to
     
     # Búsqueda por texto
     if search:
         query_filters["$or"] = [
             {"name": {"$regex": search, "$options": "i"}},
             {"asset_code": {"$regex": search, "$options": "i"}},
-            {"manufacturer": {"$regex": search, "$options": "i"}},
-            {"model": {"$regex": search, "$options": "i"}}
+            {"brand": {"$regex": search, "$options": "i"}},
+            {"model": {"$regex": search, "$options": "i"}},
+            {"serial_number": {"$regex": search, "$options": "i"}}
         ]
     
     assets = await ITAsset.find(query_filters).skip(skip).limit(limit).to_list()
@@ -57,15 +58,16 @@ async def get_it_assets(
         asset_dict["id"] = str(asset_dict.get("id", ""))
         
         # Enriquecer con información del empleado si está asignado
-        if asset.assigned_to:
+        if asset.assigned_to_employee_id:
             from app.models.employee import Employee
-            employee = await Employee.find_one(Employee.employee_id == asset.assigned_to)
+            employee = await Employee.find_one(Employee.employee_id == asset.assigned_to_employee_id)
             if employee:
                 asset_dict["assigned_employee"] = {
                     "name": employee.full_name,
                     "department": employee.department,
                     "position": employee.position
                 }
+                asset_dict["assigned_to_employee_name"] = employee.full_name
         
         assets_data.append(asset_dict)
     
@@ -145,6 +147,57 @@ async def create_it_asset(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Error al crear activo: {str(e)}"
         )
+
+@router.get("/search", response_model=List[dict])
+async def search_it_assets(
+    query: str = Query(..., description="Término de búsqueda"),
+    limit: int = Query(20, description="Límite de resultados"),
+    asset_type: Optional[AssetType] = Query(None, description="Filtrar por tipo de activo"),
+    status: Optional[AssetStatus] = Query(None, description="Filtrar por estado"),
+    current_user: User = Depends(get_current_user),
+    request: Request = None
+) -> Any:
+    """
+    Búsqueda avanzada de activos de TI
+    """
+    search_filters = {
+        "$or": [
+            {"name": {"$regex": query, "$options": "i"}},
+            {"asset_code": {"$regex": query, "$options": "i"}},
+            {"brand": {"$regex": query, "$options": "i"}},
+            {"model": {"$regex": query, "$options": "i"}},
+            {"serial_number": {"$regex": query, "$options": "i"}},
+            {"description": {"$regex": query, "$options": "i"}}
+        ]
+    }
+    
+    if asset_type:
+        search_filters["asset_type"] = asset_type
+    if status:
+        search_filters["status"] = status
+    
+    assets = await ITAsset.find(search_filters).limit(limit).to_list()
+    
+    # Convertir a dict para respuesta
+    assets_data = []
+    for asset in assets:
+        asset_dict = asset.dict()
+        asset_dict["id"] = str(asset_dict.get("id", ""))
+        
+        # Enriquecer con información del empleado si está asignado
+        if asset.assigned_to_employee_id:
+            from app.models.employee import Employee
+            employee = await Employee.find_one(Employee.employee_id == asset.assigned_to_employee_id)
+            if employee:
+                asset_dict["assigned_employee"] = {
+                    "name": employee.full_name,
+                    "department": employee.department,
+                    "position": employee.position
+                }
+        
+        assets_data.append(asset_dict)
+    
+    return assets_data
 
 @router.get("/{asset_id}", response_model=dict)
 async def get_it_asset(
@@ -339,3 +392,168 @@ async def get_it_dashboard_summary(
     }
     
     return summary
+
+@router.post("/{asset_id}/assign", response_model=dict)
+async def assign_asset_to_employee(
+    asset_id: PydanticObjectId,
+    assignment_data: dict,
+    current_user: User = Depends(get_current_user),
+    request: Request = None
+) -> Any:
+    """
+    Asignar activo a un empleado
+    """
+    asset = await ITAsset.get(asset_id)
+    if not asset:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Activo no encontrado"
+        )
+    
+    employee_id = assignment_data.get("employee_id")
+    if not employee_id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="ID de empleado requerido"
+        )
+    
+    # Verificar que el empleado existe
+    from app.models.employee import Employee
+    employee = await Employee.find_one(Employee.employee_id == employee_id)
+    if not employee:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Empleado no encontrado"
+        )
+    
+    # Guardar valores anteriores para auditoría
+    old_values = asset.dict()
+    
+    # Asignar activo
+    asset.assigned_to_employee_id = employee_id
+    asset.assigned_to_employee_name = employee.full_name
+    asset.status = AssetStatus.ASSIGNED
+    asset.updated_at = datetime.utcnow()
+    asset.last_modified_by = current_user.email
+    
+    await asset.save()
+    
+    result = asset.dict()
+    result["id"] = str(result.get("id", ""))
+    
+    # Log de auditoría
+    await AuditService.log_action(
+        action_type=ActionType.ASSET_ASSIGN,
+        description=f'Asignación de activo {asset.name} a {employee.full_name}',
+        user=current_user,
+        request=request,
+        resource_type='it_asset',
+        resource_id=asset.asset_code,
+        resource_name=asset.name,
+        old_values=old_values,
+        new_values=asset.dict(),
+        level=LogLevel.INFO,
+        success=True
+    )
+    
+    return result
+
+@router.post("/{asset_id}/unassign", response_model=dict)
+async def unassign_asset(
+    asset_id: PydanticObjectId,
+    current_user: User = Depends(get_current_user),
+    request: Request = None
+) -> Any:
+    """
+    Desasignar activo de un empleado
+    """
+    asset = await ITAsset.get(asset_id)
+    if not asset:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Activo no encontrado"
+        )
+    
+    # Guardar valores anteriores para auditoría
+    old_values = asset.dict()
+    old_employee = asset.assigned_to_employee_name
+    
+    # Desasignar activo
+    asset.assigned_to_employee_id = None
+    asset.assigned_to_employee_name = None
+    asset.status = AssetStatus.AVAILABLE
+    asset.updated_at = datetime.utcnow()
+    asset.last_modified_by = current_user.email
+    
+    await asset.save()
+    
+    result = asset.dict()
+    result["id"] = str(result.get("id", ""))
+    
+    # Log de auditoría
+    await AuditService.log_action(
+        action_type=ActionType.ASSET_UNASSIGN,
+        description=f'Desasignación de activo {asset.name} de {old_employee}',
+        user=current_user,
+        request=request,
+        resource_type='it_asset',
+        resource_id=asset.asset_code,
+        resource_name=asset.name,
+        old_values=old_values,
+        new_values=asset.dict(),
+        level=LogLevel.INFO,
+        success=True
+    )
+    
+    return result
+
+@router.get("/search", response_model=List[dict])
+async def search_it_assets(
+    query: str = Query(..., description="Término de búsqueda"),
+    limit: int = Query(20, description="Límite de resultados"),
+    asset_type: Optional[AssetType] = Query(None, description="Filtrar por tipo de activo"),
+    status: Optional[AssetStatus] = Query(None, description="Filtrar por estado"),
+    current_user: User = Depends(get_current_user),
+    request: Request = None
+) -> Any:
+    """
+    Búsqueda avanzada de activos de TI
+    """
+    search_filters = {
+        "$or": [
+            {"name": {"$regex": query, "$options": "i"}},
+            {"asset_code": {"$regex": query, "$options": "i"}},
+            {"brand": {"$regex": query, "$options": "i"}},
+            {"model": {"$regex": query, "$options": "i"}},
+            {"serial_number": {"$regex": query, "$options": "i"}},
+            {"description": {"$regex": query, "$options": "i"}}
+        ]
+    }
+    
+    if asset_type:
+        search_filters["asset_type"] = asset_type
+    if status:
+        search_filters["status"] = status
+    
+    assets = await ITAsset.find(search_filters).limit(limit).to_list()
+    
+    # Convertir a dict para respuesta
+    assets_data = []
+    for asset in assets:
+        asset_dict = asset.dict()
+        asset_dict["id"] = str(asset_dict.get("id", ""))
+        
+        # Enriquecer con información del empleado si está asignado
+        if asset.assigned_to_employee_id:
+            from app.models.employee import Employee
+            employee = await Employee.find_one(Employee.employee_id == asset.assigned_to_employee_id)
+            if employee:
+                asset_dict["assigned_employee"] = {
+                    "name": employee.full_name,
+                    "department": employee.department,
+                    "position": employee.position
+                }
+        
+        assets_data.append(asset_dict)
+    
+    return assets_data

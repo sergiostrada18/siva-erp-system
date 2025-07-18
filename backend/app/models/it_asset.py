@@ -8,35 +8,26 @@ from datetime import datetime
 from enum import Enum
 
 class AssetStatus(str, Enum):
-    ACTIVE = "activo"
-    INACTIVE = "inactivo"
-    MAINTENANCE = "mantenimiento"
-    DAMAGED = "dañado"
-    RETIRED = "retirado"
-    OFFLINE = "desconectado"
+    ACTIVE = "active"
+    INACTIVE = "inactive"
+    MAINTENANCE = "maintenance"
+    DAMAGED = "damaged"
+    RETIRED = "retired"
+    ASSIGNED = "assigned"
+    AVAILABLE = "available"
 
 class AssetType(str, Enum):
-    CAMERA = "camara"
-    PRINTER = "impresora"
-    COMPUTER = "computadora"
+    COMPUTER = "computer"
     LAPTOP = "laptop"
-    IP_PHONE = "telefono_ip"
-    ROUTER = "router"
-    SWITCH = "switch"
-    FIREWALL = "firewall"
-    ACCESS_POINT = "access_point"
+    SERVER = "server"
+    PRINTER = "printer"
+    CAMERA = "camera"
+    NETWORK = "network"
+    MOBILE = "mobile"
+    TABLET = "tablet"
     MONITOR = "monitor"
-    TV = "tv"
-    KEYBOARD = "teclado"
-    MOUSE = "mouse"
-    STORAGE = "almacenamiento"
-    RAM = "memoria_ram"
-    PROCESSOR = "procesador"
-    POWER_SUPPLY = "fuente_poder"
-    CHARGER = "cargador"
-    USB_DEVICE = "dispositivo_usb"
-    CONSUMABLE = "consumible"
-    OTHER = "otro"
+    UPS = "ups"
+    OTHER = "other"
 
 class Priority(str, Enum):
     LOW = "baja"
@@ -97,26 +88,49 @@ class ITAsset(Document):
     asset_type: AssetType
     status: AssetStatus = AssetStatus.ACTIVE
     
-    # Información de ubicación y asignación
-    location: str
-    department: Optional[str] = None
-    assigned_to: Optional[str] = None  # Employee ID
-    
     # Información del fabricante y modelo
-    manufacturer: str
+    brand: str = Field(..., description="Marca del activo")  # antes manufacturer
     model: str
-    purchase_date: Optional[datetime] = None
-    warranty_expiry: Optional[datetime] = None
-    purchase_price: Optional[float] = None
+    serial_number: str = Field(..., description="Número de serie")
     
-    # Especificaciones específicas según el tipo
+    # Información de ubicación y asignación
+    location: Optional[str] = None
+    department: Optional[str] = None
+    assigned_to_employee_id: Optional[str] = None  # Employee ID
+    assigned_to_employee_name: Optional[str] = None  # Nombre del empleado
+    
+    # Información de compra y garantía
+    purchase_date: Optional[datetime] = None
+    warranty_expiration: Optional[datetime] = None  # antes warranty_expiry
+    purchase_price: Optional[float] = None
+    supplier: Optional[str] = None
+    invoice_number: Optional[str] = None
+    
+    # Especificaciones generales y específicas
+    description: Optional[str] = None
+    specifications: Dict[str, Any] = Field(default_factory=dict)
+    image_urls: List[str] = Field(default_factory=list)
+    
+    # Configuraciones de red
+    ip_address: Optional[str] = None
+    mac_address: Optional[str] = None
+    network_topology_position: Optional[str] = None
+    
+    # Configuraciones específicas de cámaras
+    camera_settings: Dict[str, Any] = Field(default_factory=dict)
+    camera_preview_url: Optional[str] = None
+    
+    # Protecciones eléctricas
+    is_protected_by_ups: bool = False
+    is_protected_by_regulator: bool = False
+    
+    # Especificaciones específicas por tipo (mantener compatibilidad)
     camera_specs: Optional[CameraSpecs] = None
     printer_specs: Optional[PrinterSpecs] = None
     computer_specs: Optional[ComputerSpecs] = None
     network_specs: Optional[NetworkSpecs] = None
     
-    # Información adicional
-    notes: Optional[str] = None
+    # Información de mantenimiento
     last_maintenance: Optional[datetime] = None
     next_maintenance: Optional[datetime] = None
     
@@ -124,6 +138,7 @@ class ITAsset(Document):
     created_at: datetime = Field(default_factory=datetime.utcnow)
     updated_at: datetime = Field(default_factory=datetime.utcnow)
     created_by: str
+    last_modified_by: Optional[str] = None
     
     class Settings:
         name = "it_assets"

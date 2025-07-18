@@ -11,18 +11,32 @@ class ITAssetBase(BaseModel):
     name: str = Field(..., min_length=1, max_length=200)
     asset_type: AssetType
     status: AssetStatus = AssetStatus.ACTIVE
-    location: str = Field(..., min_length=1, max_length=200)
-    department: Optional[str] = Field(None, max_length=100)
-    assigned_to: Optional[str] = None
-    manufacturer: str = Field(..., min_length=1, max_length=100)
+    brand: str = Field(..., min_length=1, max_length=100)
     model: str = Field(..., min_length=1, max_length=100)
+    serial_number: str = Field(..., min_length=1, max_length=100)
+    description: Optional[str] = None
+    location: Optional[str] = Field(None, max_length=200)
+    department: Optional[str] = Field(None, max_length=100)
+    assigned_to_employee_id: Optional[str] = None
+    assigned_to_employee_name: Optional[str] = None
     purchase_date: Optional[datetime] = None
-    warranty_expiry: Optional[datetime] = None
+    warranty_expiration: Optional[datetime] = None
     purchase_price: Optional[float] = Field(None, ge=0)
-    notes: Optional[str] = None
+    supplier: Optional[str] = Field(None, max_length=100)
+    invoice_number: Optional[str] = Field(None, max_length=100)
+    specifications: Dict[str, Any] = Field(default_factory=dict)
+    image_urls: List[str] = Field(default_factory=list)
+    ip_address: Optional[str] = None
+    mac_address: Optional[str] = None
+    network_topology_position: Optional[str] = None
+    camera_settings: Dict[str, Any] = Field(default_factory=dict)
+    camera_preview_url: Optional[str] = None
+    is_protected_by_ups: bool = False
+    is_protected_by_regulator: bool = False
 
 class ITAssetCreate(ITAssetBase):
     asset_code: str = Field(..., min_length=1, max_length=50)
+    # Especificaciones específicas por compatibilidad
     camera_specs: Optional[Dict[str, Any]] = None
     printer_specs: Optional[Dict[str, Any]] = None
     computer_specs: Optional[Dict[str, Any]] = None
@@ -31,15 +45,29 @@ class ITAssetCreate(ITAssetBase):
 class ITAssetUpdate(BaseModel):
     name: Optional[str] = Field(None, min_length=1, max_length=200)
     status: Optional[AssetStatus] = None
-    location: Optional[str] = Field(None, min_length=1, max_length=200)
-    department: Optional[str] = Field(None, max_length=100)
-    assigned_to: Optional[str] = None
-    manufacturer: Optional[str] = Field(None, min_length=1, max_length=100)
+    brand: Optional[str] = Field(None, min_length=1, max_length=100)
     model: Optional[str] = Field(None, min_length=1, max_length=100)
+    serial_number: Optional[str] = Field(None, min_length=1, max_length=100)
+    description: Optional[str] = None
+    location: Optional[str] = Field(None, max_length=200)
+    department: Optional[str] = Field(None, max_length=100)
+    assigned_to_employee_id: Optional[str] = None
+    assigned_to_employee_name: Optional[str] = None
     purchase_date: Optional[datetime] = None
-    warranty_expiry: Optional[datetime] = None
+    warranty_expiration: Optional[datetime] = None
     purchase_price: Optional[float] = Field(None, ge=0)
-    notes: Optional[str] = None
+    supplier: Optional[str] = Field(None, max_length=100)
+    invoice_number: Optional[str] = Field(None, max_length=100)
+    specifications: Optional[Dict[str, Any]] = None
+    image_urls: Optional[List[str]] = None
+    ip_address: Optional[str] = None
+    mac_address: Optional[str] = None
+    network_topology_position: Optional[str] = None
+    camera_settings: Optional[Dict[str, Any]] = None
+    camera_preview_url: Optional[str] = None
+    is_protected_by_ups: Optional[bool] = None
+    is_protected_by_regulator: Optional[bool] = None
+    # Especificaciones específicas por compatibilidad
     camera_specs: Optional[Dict[str, Any]] = None
     printer_specs: Optional[Dict[str, Any]] = None
     computer_specs: Optional[Dict[str, Any]] = None
@@ -48,6 +76,10 @@ class ITAssetUpdate(BaseModel):
 class ITAssetResponse(ITAssetBase):
     id: str
     asset_code: str
+    specifications: Dict[str, Any] = Field(default_factory=dict)
+    image_urls: List[str] = Field(default_factory=list)
+    camera_settings: Dict[str, Any] = Field(default_factory=dict)
+    # Especificaciones específicas por compatibilidad
     camera_specs: Optional[Dict[str, Any]] = None
     printer_specs: Optional[Dict[str, Any]] = None
     computer_specs: Optional[Dict[str, Any]] = None
@@ -57,6 +89,18 @@ class ITAssetResponse(ITAssetBase):
     created_at: datetime
     updated_at: datetime
     created_by: str
+    last_modified_by: Optional[str] = None
+
+# Assignment Schemas
+class AssetAssignmentRequest(BaseModel):
+    employee_id: str = Field(..., description="ID del empleado")
+
+class AssetAssignmentResponse(BaseModel):
+    message: str
+    asset_id: str
+    employee_id: str
+    employee_name: str
+    assigned_at: datetime
 
 # IT Ticket Schemas
 class ITTicketBase(BaseModel):

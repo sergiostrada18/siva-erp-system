@@ -107,12 +107,14 @@ async def create_asset(
         result["id"] = str(result.get("id", ""))
         
         # Log audit
-        AuditService.log(
-            action=ActionType.CREATE,
-            resource="assets",
-            user_id=str(current_user.id),
-            details=result,
-            request=request
+        await AuditService.log_action(
+            action_type=ActionType.CREATE,
+            description="Creación de activo",
+            user=current_user,
+            request=request,
+            resource_type="assets",
+            resource_id=str(asset.id),
+            metadata=result
         )
         
         # Log de creación de activo
@@ -153,11 +155,11 @@ async def get_asset(
     result["id"] = str(result.get("id", ""))
     
     # Log audit
-    AuditService.log(
-        action=ActionType.READ,
-        resource="assets",
-        user_id=str(current_user.id),
-        details={
+    await AuditService.log_action(
+        action_type=ActionType.READ,
+        resource_type="assets",
+        user=current_user,
+        metadata={
             "asset_id": str(asset_id)
         },
         request=request
@@ -246,11 +248,11 @@ async def get_tool_loans(
         loans_data.append(loan_dict)
     
     # Log audit
-    AuditService.log(
-        action=ActionType.READ,
-        resource="tool_loans",
-        user_id=str(current_user.id),
-        details={
+    await AuditService.log_action(
+        action_type=ActionType.READ,
+        resource_type="tool_loans",
+        user=current_user,
+        metadata={
             "filters": {
                 "employee_id": employee_id,
                 "status": status
@@ -294,11 +296,11 @@ async def create_tool_loan(
         result["id"] = str(result.get("id", ""))
         
         # Log audit
-        AuditService.log(
-            action=ActionType.CREATE,
-            resource="tool_loans",
-            user_id=str(current_user.id),
-            details=result,
+        await AuditService.log_action(
+            action_type=ActionType.CREATE,
+            resource_type="tool_loans",
+            user=current_user,
+            metadata=result,
             request=request
         )
         
@@ -352,11 +354,11 @@ async def return_tool_loan(
     result["id"] = str(result.get("id", ""))
     
     # Log audit
-    AuditService.log(
-        action=ActionType.UPDATE,
-        resource="tool_loans",
-        user_id=str(current_user.id),
-        details={
+    await AuditService.log_action(
+        action_type=ActionType.UPDATE,
+        resource_type="tool_loans",
+        user=current_user,
+        metadata={
             "loan_id": str(loan_id),
             "return_data": return_data
         },
@@ -410,19 +412,20 @@ async def get_consumables(
         consumables_data.append(consumable_dict)
     
     # Log audit
-    AuditService.log(
-        action=ActionType.READ,
-        resource="consumables",
-        user_id=str(current_user.id),
-        details={
+    await AuditService.log_action(
+        action_type=ActionType.READ,
+        description="Consulta de consumibles",
+        user=current_user,
+        request=request,
+        resource_type="consumables",
+        metadata={
             "filters": {
                 "category": category,
                 "low_stock": low_stock
             },
             "skip": skip,
             "limit": limit
-        },
-        request=request
+        }
     )
     
     # Log de consulta de consumibles
@@ -458,11 +461,11 @@ async def create_consumable(
         result["id"] = str(result.get("id", ""))
         
         # Log audit
-        AuditService.log(
-            action=ActionType.CREATE,
-            resource="consumables",
-            user_id=str(current_user.id),
-            details=result,
+        await AuditService.log_action(
+            action_type=ActionType.CREATE,
+            resource_type="consumables",
+            user=current_user,
+            metadata=result,
             request=request
         )
         
@@ -525,11 +528,11 @@ async def update_consumable_stock(
     result["id"] = str(result.get("id", ""))
     
     # Log audit
-    AuditService.log(
-        action=ActionType.UPDATE,
-        resource="consumables",
-        user_id=str(current_user.id),
-        details={
+    await AuditService.log_action(
+        action_type=ActionType.UPDATE,
+        resource_type="consumables",
+        user=current_user,
+        metadata={
             "consumable_id": str(consumable_id),
             "stock_data": stock_data
         },
@@ -582,11 +585,11 @@ async def get_vehicle_exits(
         exits_data.append(exit_dict)
     
     # Log audit
-    AuditService.log(
-        action=ActionType.READ,
-        resource="vehicle_exits",
-        user_id=str(current_user.id),
-        details={
+    await AuditService.log_action(
+        action_type=ActionType.READ,
+        resource_type="vehicle_exits",
+        user=current_user,
+        metadata={
             "filters": {
                 "vehicle_id": vehicle_id,
                 "driver_id": driver_id
@@ -630,11 +633,11 @@ async def create_vehicle_exit(
         result["id"] = str(result.get("id", ""))
         
         # Log audit
-        AuditService.log(
-            action=ActionType.CREATE,
-            resource="vehicle_exits",
-            user_id=str(current_user.id),
-            details=result,
+        await AuditService.log_action(
+            action_type=ActionType.CREATE,
+            resource_type="vehicle_exits",
+            user=current_user,
+            metadata=result,
             request=request
         )
         
@@ -690,7 +693,7 @@ async def upload_asset_photo(
             file=file,
             description=description,
             category=photo_category,
-            user_id=str(current_user.id)
+            user=current_user
         )
         
         # Log audit

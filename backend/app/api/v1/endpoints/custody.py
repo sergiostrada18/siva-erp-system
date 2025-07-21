@@ -65,8 +65,12 @@ async def get_custody_records(
                         "return_notes": None
                     })
         
+        # Convertir el record a dict y manejar ObjectIds
+        record_dict = record.dict()
+        record_dict["id"] = str(record_dict.get("id", ""))
+        
         result.append({
-            **record.dict(),
+            **record_dict,
             "employee_name": employee.full_name if employee else "No encontrado",
             "employee_department": employee.department if employee else "",
             "assets": assets

@@ -118,7 +118,7 @@ class _MyAppState extends State<MyApp> {
             create: (context) => FuelRequestBloc(),
           ),
           BlocProvider<CustodyBloc>(
-            create: (context) => CustodyBloc(apiService: ApiService()),
+            create: (context) => CustodyBloc.legacy(apiService: ApiService()),
           ),
           // IT Management Module Provider
           BlocProvider<ITTicketCubit>(

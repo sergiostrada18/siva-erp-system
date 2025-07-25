@@ -4,17 +4,62 @@ library;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../services/api_service.dart';
 import '../../domain/entities/custody.dart';
+import '../../domain/usecases/get_custodies.dart';
+import '../../domain/usecases/create_custody.dart' as usecase;
+import '../../domain/usecases/return_custody.dart' as usecase;
+import '../../domain/usecases/get_active_custodies_by_employee.dart';
+import '../../domain/usecases/check_asset_in_custody.dart';
+import '../../domain/usecases/get_custody_stats.dart';
 import '../../data/models/custody_models.dart';
 import 'custody_event.dart';
 import 'custody_state.dart';
 
 class CustodyBloc extends Bloc<CustodyEvent, CustodyState> {
-  final ApiService _apiService;
+  // Clean Architecture Use Cases
+  final GetCustodies? _getCustodies;
+  final usecase.CreateCustody? _createCustody;
+  final usecase.ReturnCustody? _returnCustody;
+  final GetActiveCustodiesByEmployee? _getActiveCustodiesByEmployee;
+  final CheckAssetInCustody? _checkAssetInCustody;
+  final GetCustodyStats? _getCustodyStats;
+  
+  // Legacy API Service (para compatibilidad hacia atrás)
+  final ApiService? _apiService;
 
+  /// Constructor para Clean Architecture
   CustodyBloc({
+    GetCustodies? getCustodies,
+    usecase.CreateCustody? createCustody,
+    usecase.ReturnCustody? returnCustody,
+    GetActiveCustodiesByEmployee? getActiveCustodiesByEmployee,
+    CheckAssetInCustody? checkAssetInCustody,
+    GetCustodyStats? getCustodyStats,
+  })  : _getCustodies = getCustodies,
+        _createCustody = createCustody,
+        _returnCustody = returnCustody,
+        _getActiveCustodiesByEmployee = getActiveCustodiesByEmployee,
+        _checkAssetInCustody = checkAssetInCustody,
+        _getCustodyStats = getCustodyStats,
+        _apiService = null,
+        super(CustodyInitial()) {
+    _initEventHandlers();
+  }
+
+  /// Constructor legacy para compatibilidad hacia atrás
+  CustodyBloc.legacy({
     ApiService? apiService,
   })  : _apiService = apiService ?? ApiService(),
+        _getCustodies = null,
+        _createCustody = null,
+        _returnCustody = null,
+        _getActiveCustodiesByEmployee = null,
+        _checkAssetInCustody = null,
+        _getCustodyStats = null,
         super(CustodyInitial()) {
+    _initEventHandlers();
+  }
+
+  void _initEventHandlers() {
     on<LoadCustodies>(_onLoadCustodies);
     on<SearchCustodies>(_onSearchCustodies);
     on<FilterCustodiesByStatus>(_onFilterCustodiesByStatus);
@@ -39,6 +84,11 @@ class CustodyBloc extends Bloc<CustodyEvent, CustodyState> {
     emit(CustodyLoading());
 
     try {
+      if (_apiService == null) {
+        emit(const CustodyError(message: 'API Service not available'));
+        return;
+      }
+
       final response = await _apiService.getCustodyRecords(
         skip: event.skip,
         limit: event.limit,
@@ -132,6 +182,11 @@ class CustodyBloc extends Bloc<CustodyEvent, CustodyState> {
     try {
       emit(CustodyLoading());
 
+      if (_apiService == null) {
+        emit(const CustodyError(message: 'API Service not available'));
+        return;
+      }
+
       await _apiService.createCustody(
         employeeId: event.request.employeeId,
         assetCodes: event.request.assetCodes,
@@ -163,6 +218,11 @@ class CustodyBloc extends Bloc<CustodyEvent, CustodyState> {
     try {
       emit(CustodyLoading());
 
+      if (_apiService == null) {
+        emit(const CustodyError(message: 'API Service not available'));
+        return;
+      }
+
       await _apiService.returnCustody(
         custodyId: event.custodyId,
         returnCondition: event.returnCondition,
@@ -191,6 +251,11 @@ class CustodyBloc extends Bloc<CustodyEvent, CustodyState> {
     try {
       emit(CustodyLoading());
 
+      if (_apiService == null) {
+        emit(const CustodyError(message: 'API Service not available'));
+        return;
+      }
+
       await _apiService.partialReturnCustody(
         custodyId: event.custodyId,
         returnedAssetIds: event.returnedAssetIds,
@@ -218,6 +283,11 @@ class CustodyBloc extends Bloc<CustodyEvent, CustodyState> {
   ) async {
     try {
       emit(CustodyLoading());
+
+      if (_apiService == null) {
+        emit(const CustodyError(message: 'API Service not available'));
+        return;
+      }
 
       // Por ahora usamos el mismo endpoint que partial return
       // En una implementación más completa, se podría tener un endpoint específico
@@ -249,6 +319,11 @@ class CustodyBloc extends Bloc<CustodyEvent, CustodyState> {
     emit(CustodyLoading());
 
     try {
+      if (_apiService == null) {
+        emit(const CustodyError(message: 'API Service not available'));
+        return;
+      }
+
       final response = await _apiService.getEmployeeCustody(
         employeeId: event.employeeId,
         includeHistory: event.includeHistory,

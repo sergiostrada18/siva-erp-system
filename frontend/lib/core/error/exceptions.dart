@@ -48,6 +48,51 @@ class NetworkException extends AppException {
   String toString() => 'NetworkException: $message';
 }
 
+/// Excepción para errores de validación (422)
+class ValidationException extends AppException {
+  final Map<String, List<String>>? fieldErrors;
+
+  const ValidationException({
+    required String message,
+    this.fieldErrors,
+  }) : super(message: message);
+
+  @override
+  String toString() {
+    if (fieldErrors != null && fieldErrors!.isNotEmpty) {
+      final errorDetails = fieldErrors!.entries
+          .map((e) => '${e.key}: ${e.value.join(", ")}')
+          .join('\n');
+      return 'ValidationException: $message\nErrors:\n$errorDetails';
+    }
+    return 'ValidationException: $message';
+  }
+}
+
+/// Excepción para solicitudes malformadas (400)
+class BadRequestException extends AppException {
+  const BadRequestException({required String message}) : super(message: message);
+
+  @override
+  String toString() => 'BadRequestException: $message';
+}
+
+/// Excepción para errores de autenticación (401)
+class UnauthorizedException extends AppException {
+  const UnauthorizedException({required String message}) : super(message: message);
+
+  @override
+  String toString() => 'UnauthorizedException: $message';
+}
+
+/// Excepción para errores de autorización (403)
+class ForbiddenException extends AppException {
+  const ForbiddenException({required String message}) : super(message: message);
+
+  @override
+  String toString() => 'ForbiddenException: $message';
+}
+
 /// Excepción de autenticación
 class AuthenticationException extends AppException {
   const AuthenticationException({required String message}) : super(message: message);

@@ -2,10 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-// Dependency Injection
-// import 'core/injection/injection_container.dart' as di;
+// Core
+import 'core/router/app_router.dart';
 
-import 'utils/app_router.dart';
+// Task Management - Clean Architecture BLoC
+import 'features/task_management/presentation/bloc/task_bloc.dart';
+import 'features/task_management/data/repositories/task_repository_impl.dart';
+import 'features/task_management/data/datasources/task_remote_data_source.dart';
+
+// Providers
 import 'providers/auth_provider.dart';
 import 'providers/employee_provider.dart';
 import 'providers/asset_provider.dart';
@@ -105,6 +110,14 @@ class _MyAppState extends State<MyApp> {
       ],
       child: MultiBlocProvider(
         providers: [
+          // Task Management - Clean Architecture BLoC
+          BlocProvider<TaskBloc>(
+            create: (context) => TaskBloc(
+              taskRepository: TaskRepositoryImpl(
+                remoteDataSource: TaskRemoteDataSourceImpl(),
+              ),
+            ),
+          ),
           BlocProvider<LogisticsAssetBloc>(
             create: (context) => LogisticsAssetBloc(
               LogisticsAssetRepositoryImpl(

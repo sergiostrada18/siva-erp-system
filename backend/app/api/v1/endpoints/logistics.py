@@ -76,7 +76,14 @@ async def get_logistics_assets(
             resource_type="logistics_asset"
         )
     
-    return [LogisticsAssetResponse(**asset.model_dump()) for asset in assets]
+    # Convertir ObjectId a string
+    result = []
+    for asset in assets:
+        asset_dict = asset.model_dump()
+        asset_dict["id"] = str(asset.id)  # Convertir ObjectId a string
+        result.append(LogisticsAssetResponse(**asset_dict))
+    
+    return result
 
 @router.post("/assets/", response_model=LogisticsAssetResponse)
 async def create_logistics_asset(
@@ -143,7 +150,10 @@ async def get_logistics_asset(
             resource_id=asset_id
         )
     
-    return LogisticsAssetResponse(**asset.model_dump())
+    # Convertir ObjectId a string
+    asset_dict = asset.model_dump()
+    asset_dict["id"] = str(asset.id)
+    return LogisticsAssetResponse(**asset_dict)
 
 @router.put("/assets/{asset_id}", response_model=LogisticsAssetResponse)
 async def update_logistics_asset(

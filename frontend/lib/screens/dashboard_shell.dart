@@ -359,6 +359,69 @@ class _DashboardShellState extends State<DashboardShell> {
 
           const SizedBox(height: 16),
 
+          // Sección: Gestión de Proyectos
+          _buildSidebarSection('GESTIÓN DE PROYECTOS'),
+          PermissionMenuItem(
+            permission: Permission.viewInventory, // TODO: Add specific task permissions
+            child: _buildSidebarItem(
+              context: context,
+              icon: Icons.task_alt,
+              title: 'Gestión de Tareas',
+              route: '/dashboard/tasks',
+              isSelected: currentLocation.startsWith('/dashboard/tasks'),
+              hasSubmenu: true,
+              submenuItems: [
+                PermissionMenuItem(
+                  permission: Permission.viewInventory,
+                  child: _buildSubmenuItem(context, 'Dashboard', '/dashboard/tasks', Icons.dashboard),
+                ),
+                PermissionMenuItem(
+                  permission: Permission.viewInventory,
+                  child: _buildSubmenuItem(context, 'Mis Tareas', '/dashboard/tasks/my', Icons.assignment_ind),
+                ),
+                PermissionMenuItem(
+                  permission: Permission.viewInventory,
+                  child: _buildSubmenuItem(context, 'Todas las Tareas', '/dashboard/tasks/all', Icons.assignment),
+                ),
+                PermissionMenuItem(
+                  permission: Permission.viewInventory,
+                  child: _buildSubmenuItem(context, 'Crear Tarea', '/dashboard/tasks/create', Icons.add_task),
+                ),
+              ],
+            ),
+          ),
+          PermissionMenuItem(
+            permission: Permission.viewInventory, // TODO: Add specific HSE permissions
+            child: _buildSidebarItem(
+              context: context,
+              icon: Icons.security,
+              title: 'HSE',
+              route: '/dashboard/hse',
+              isSelected: currentLocation.startsWith('/dashboard/hse'),
+              hasSubmenu: true,
+              submenuItems: [
+                PermissionMenuItem(
+                  permission: Permission.viewInventory,
+                  child: _buildSubmenuItem(context, 'Dashboard', '/dashboard/hse', Icons.dashboard),
+                ),
+                PermissionMenuItem(
+                  permission: Permission.viewInventory,
+                  child: _buildSubmenuItem(context, 'Incidentes', '/dashboard/hse/incidents', Icons.warning),
+                ),
+                PermissionMenuItem(
+                  permission: Permission.viewInventory,
+                  child: _buildSubmenuItem(context, 'Capacitaciones', '/dashboard/hse/training', Icons.school),
+                ),
+                PermissionMenuItem(
+                  permission: Permission.viewInventory,
+                  child: _buildSubmenuItem(context, 'Equipos de Seguridad', '/dashboard/hse/equipment', Icons.health_and_safety),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 16),
+
           // Sección: Gestión de Recursos
           _buildSidebarSection('GESTIÓN DE RECURSOS'),
           PermissionMenuItem(
